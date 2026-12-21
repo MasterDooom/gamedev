@@ -3,6 +3,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using System.IO;
 
 public static class CourseworkSceneBuilder
 {
@@ -75,6 +76,7 @@ public static class CourseworkSceneBuilder
 
         CreateHud();
         EditorSceneManager.SaveScene(scene, ScenePath);
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         AssetDatabase.SaveAssets();
         Debug.Log("Coursework scene generated successfully.");
     }
@@ -127,4 +129,13 @@ public static class CourseworkSceneBuilder
         foreach (var folder in new[] { "Assets/Scenes", "Assets/Prefabs", "Assets/Materials" })
             if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder("Assets", folder.Substring("Assets/".Length));
     }
+
+    [InitializeOnLoadMethod]
+    private static void CreateSceneOnFirstOpen()
+    {
+        // A fresh clone has no generated Unity assets yet. Create the complete
+        // playable scene as soon as the project is first opened in Unity.
+        if (!File.Exists(ScenePath)) EditorApplication.delayCall += Build;
+    }
 }
+
